@@ -2,7 +2,7 @@ name: daily-post
 on:
   schedule:
     - cron: "0 15 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency: daily-post
@@ -12,7 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python main.py
         env:
