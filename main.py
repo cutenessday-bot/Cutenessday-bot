@@ -36,18 +36,29 @@ subject (3-6 words), image_prompt (English, detailed photorealistic or soft-illu
 warm light, vertical composition, no text in image),
 caption (English, 1-3 cute sentences with 2-3 emojis, end with a short question to boost comments),
 hashtags (list of 12 relevant hashtags with #), overlay (max 4 word cute text for the image, empty if not special)."""
-    for model in GEMINI_MODELS:
-        r = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            params={"key": os.environ["GEMINI_API_KEY"]},
-            json={"contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0}},
-            timeout=90)
-        if r.status_code in (403, 404, 429):
-                print("model", model, "failed:", r.status_code, r.text[:200])
+    r = None
+    for attempt in range(2):
+        for model in GEMINI_MODELS:
+            try:
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    params={"key": os.environ["GEMINI_API_KEY"]},
+                    json={"contents": [{"parts": [{"text": prompt}]}],
+                          "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0}},
+                    timeout=60)
+            except requests.exceptions.RequestException as e:
+                print("model", model, "error:", type(e).__name__)
+                r = None
                 continue
-        r.raise_for_status()
-        break
+            if r.status_code in (403, 404, 429, 500, 503):
+                print("model", model, "failed:", r.status_code, r.text[:200])
+                r = None
+                continue
+            r.raise_for_status()
+            break
+        if r is not None:
+            break
+        time.sleep(15)
     else:
         raise RuntimeError("no Gemini model worked")
     data = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
