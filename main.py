@@ -8,7 +8,7 @@ ROOT = Path(__file__).parent
 MEDIA = ROOT / "media"
 HISTORY = ROOT / "history.json"
 GRAPH = "https://graph.facebook.com/v21.0"
-GEMINI_MODEL = [os.getenv("GEMINI_MODEL", "gemini-3.8-flash"), "gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-latest"]
+GEMINI_MODELS = [os.getenv("GEMINI_MODEL", "gemini-3.8-flash"), "gemini-3.7-flash", "gemini-3.6-flash", "gemini-flash-latest"]
 DRY = os.getenv("DRY_RUN") == "1"
 
 # weekday (0=Mon) -> (format, special)
