@@ -8,7 +8,7 @@ ROOT = Path(__file__).parent
 MEDIA = ROOT / "media"
 HISTORY = ROOT / "history.json"
 GRAPH = "https://graph.facebook.com/v21.0"
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = [os.getenv("GEMINI_MODEL", "gemini-3.8-flash"), "gemini-3.7-flash". "gemini-3.6-flash", "gemini-flash-latest"]
 DRY = os.getenv("DRY_RUN") == "1"
 
 # weekday (0=Mon) -> (format, special)
@@ -36,13 +36,20 @@ subject (3-6 words), image_prompt (English, detailed photorealistic or soft-illu
 warm light, vertical composition, no text in image),
 caption (English, 1-3 cute sentences with 2-3 emojis, end with a short question to boost comments),
 hashtags (list of 12 relevant hashtags with #), overlay (max 4 word cute text for the image, empty if not special)."""
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-        params={"key": os.environ["GEMINI_API_KEY"]},
-        json={"contents": [{"parts": [{"text": prompt}]}],
-              "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0}},
-        timeout=90)
-    r.raise_for_status()
+    for model in GEMINI_MODELS:
+        r = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            params={"key": os.environ["GEMINI_API_KEY"]},
+            json={"contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0}},
+            timeout=90)
+        if r.status_code in (403, 404, 429):
+                print("model", model, "failed:", r.status_code, r.text[:200])
+                continue
+        r.raise_for_status()
+        break
+    else:
+        raise RuntimeError("no Gemini model worked")
     data = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
     if special:
         data["overlay"] = "Happy Cutenessday!"
