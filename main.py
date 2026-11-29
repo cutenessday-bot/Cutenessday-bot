@@ -32,8 +32,8 @@ and people (adorable babies as illustrations are fine, no real or famous persons
 {mood}
 Create a new {fmt} post. Avoid these recent subjects: {history[-30:]}.
 Return ONLY JSON with keys:
-subject (3-6 words), image_prompt (English, detailed photorealistic or soft-illustration description,
-warm light, vertical composition, no text in image),
+subject (3-6 words), image_prompt (English, a realistic PHOTO description: one clear subject, simple natural setting,
+soft natural light, vertical composition, no text in image; mostly realistic animals, cute poses, pics people will love and get happy, for people only simple wholesome scenes with no visible hands),
 caption (English, 1-3 cute sentences with 2-3 emojis, end with a short question to boost comments),
 hashtags (list of 12 relevant hashtags with #), overlay (max 4 word cute text for the image, empty if not special)."""
     r = None
@@ -70,6 +70,7 @@ hashtags (list of 12 relevant hashtags with #), overlay (max 4 word cute text fo
 
 
 def make_image(prompt, w, h, path, overlay=""):
+    prompt += ", candid photograph, shot on Canon EOS R5, 85mm lens, f/1.8, soft natural light, sharp focus, realistic fur and skin texture, high detail, not illustration, not cartoon, not 3D render, not CGI"
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt)
            + f"?width={w}&height={h}&model=flux&nologo=true&seed={random.randint(1, 10**6)}")
     for attempt in range(4):
