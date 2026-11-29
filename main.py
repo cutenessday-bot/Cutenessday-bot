@@ -33,7 +33,7 @@ and people (adorable babies as illustrations are fine, no real or famous persons
 Create a new {fmt} post. Avoid these recent subjects: {history[-30:]}.
 Return ONLY JSON with keys:
 subject (3-6 words), image_prompt (English, a realistic PHOTO description: one clear subject, simple natural setting,
-soft natural light, vertical composition, no text in image; mostly realistic animals, cute poses, pics people will love and get happy, for people only simple wholesome scenes with no visible hands),
+soft natural light, vertical composition, no text in image; mostly realistic animals - almost puppies and kittens and other cute litte animals, cute poses, cute friendly realistic girl with cute kittens or puppies, pics people will love and get happy, for people only simple wholesome scenes with no visible hands),
 caption (English, 1-3 cute sentences with 2-3 emojis, end with a short question to boost comments),
 hashtags (list of 12 relevant hashtags with #), overlay (max 4 word cute text for the image, empty if not special)."""
     r = None
